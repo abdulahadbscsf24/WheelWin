@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Ultimate Name Spinner</title>
+    <title>WheelWin</title>
 
     <style>
         * {
@@ -520,7 +520,7 @@
         <div class="panel">
 
             <h1 class="title">
-                🎡 Name Spinner
+                🎡 WheelWin
             </h1>
 
             <p class="subtitle">
@@ -709,25 +709,35 @@
 
 
         /*
-            First 3 inserted names.
+            FIXED PRIORITY NAMES
 
-            These names will be selected
-            in insertion order.
+            These three names always win
+            first (in this order), no matter
+            when they were added to the wheel.
+            Matching ignores case and extra spaces.
         */
 
-        let priorityNames = [];
+        const PRIORITY_NAMES = [
+            "Kamran",
+            "Muhammad Umar",
+            "Umar"
+        ];
 
 
         /*
-            Controls which priority name
-            should win next.
-
-            0 = first
-            1 = second
-            2 = third
+            Priority names that have
+            already won (lowercase keys).
         */
 
-        let priorityIndex = 0;
+        let priorityDone = [];
+
+
+        function nameKey(n) {
+            return String(n)
+                .trim()
+                .replace(/\s+/g, " ")
+                .toLowerCase();
+        }
 
 
         /*
@@ -788,9 +798,7 @@
 
                 names: names,
 
-                priorityNames: priorityNames,
-
-                priorityIndex: priorityIndex
+                priorityDone: priorityDone
 
             };
 
@@ -828,18 +836,10 @@
                         : [];
 
 
-                priorityNames =
-                    Array.isArray(gameData.priorityNames)
-                        ? gameData.priorityNames
+                priorityDone =
+                    Array.isArray(gameData.priorityDone)
+                        ? gameData.priorityDone
                         : [];
-
-
-                priorityIndex =
-                    Number.isInteger(
-                        gameData.priorityIndex
-                    )
-                        ? gameData.priorityIndex
-                        : 0;
 
 
             } catch (error) {
@@ -850,9 +850,7 @@
 
                 names = [];
 
-                priorityNames = [];
-
-                priorityIndex = 0;
+                priorityDone = [];
 
             }
 
@@ -1194,26 +1192,6 @@
 
 
             /*
-                FIRST THREE NAMES LOGIC
-
-                The first three names
-                inserted into the game
-                become priority names.
-
-                There is NO priority label
-                shown in the UI.
-            */
-
-            if (
-                priorityNames.length < 3
-            ) {
-
-                priorityNames.push(name);
-
-            }
-
-
-            /*
                 Clear input.
             */
 
@@ -1430,52 +1408,6 @@
 
 
             /*
-                Check if the name is
-                one of the first 3.
-            */
-
-            const priorityPosition =
-                priorityNames.indexOf(
-                    nameToDelete
-                );
-
-
-            if (
-                priorityPosition !== -1
-            ) {
-
-                priorityNames.splice(
-                    priorityPosition,
-                    1
-                );
-
-
-                /*
-                    Adjust priority index.
-                */
-
-                if (
-                    priorityPosition <
-                    priorityIndex
-                ) {
-
-                    priorityIndex--;
-
-                }
-
-
-                if (
-                    priorityIndex < 0
-                ) {
-
-                    priorityIndex = 0;
-
-                }
-
-            }
-
-
-            /*
                 Remove from wheel.
             */
 
@@ -1548,51 +1480,35 @@
                 in insertion order.
             */
 
-            while (
-                priorityIndex <
-                priorityNames.length
-            ) {
+            for (const priorityName of PRIORITY_NAMES) {
 
-                const priorityName =
-                    priorityNames[
-                        priorityIndex
-                    ];
-
-
-                /*
-                    Check whether this name
-                    still exists on wheel.
-                */
-
-                const wheelIndex =
-                    names.indexOf(
-                        priorityName
-                    );
-
+                const key =
+                    nameKey(priorityName);
 
                 if (
-                    wheelIndex !== -1
+                    priorityDone.includes(key)
                 ) {
+                    continue;
+                }
+
+                const wheelIndex =
+                    names.findIndex(
+                        n => nameKey(n) === key
+                    );
+
+                if (wheelIndex !== -1) {
 
                     return {
 
                         index: wheelIndex,
 
-                        name: priorityName,
+                        name: names[wheelIndex],
 
                         priority: true
 
                     };
 
                 }
-
-
-                /*
-                    Name was deleted.
-                    Skip it.
-                */
-
-                priorityIndex++;
 
             }
 
@@ -1706,7 +1622,9 @@
                 winner.priority
             ) {
 
-                priorityIndex++;
+                priorityDone.push(
+                    nameKey(winner.name)
+                );
 
             }
 
@@ -1990,52 +1908,6 @@
             ) {
 
                 return;
-
-            }
-
-
-            /*
-                Check if winner is
-                still in priority list.
-            */
-
-            const priorityPosition =
-                priorityNames.indexOf(
-                    selectedWinnerName
-                );
-
-
-            if (
-                priorityPosition !== -1
-            ) {
-
-                priorityNames.splice(
-                    priorityPosition,
-                    1
-                );
-
-
-                /*
-                    Adjust priority index.
-                */
-
-                if (
-                    priorityPosition <
-                    priorityIndex
-                ) {
-
-                    priorityIndex--;
-
-                }
-
-
-                if (
-                    priorityIndex < 0
-                ) {
-
-                    priorityIndex = 0;
-
-                }
 
             }
 
